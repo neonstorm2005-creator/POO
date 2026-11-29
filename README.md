@@ -11,7 +11,7 @@ Implémentation orientée objet du Jeu de la Vie de John Conway en C++ standard,
 
 ### Prérequis
 - Compilateur compatible C++20 (`g++` ou `clang++`)
-- Bibliothèque SFML 2.5+ (`libsfml-dev`)
+- Bibliothèque SFML 3 (`libsfml-dev`)
 
 ### Compilation
 ```bash
