@@ -10,7 +10,7 @@ classDiagram
         -Grille tampon
         -shared_ptr~RegleDeVie~ regle
         -int generation
-        -vector~IObservateur~ observateurs
+        -vector~IObservateur*~ observateurs
         +iterer() void
         +estStable() bool
         +ajouterObservateur(IObservateur) void
@@ -31,12 +31,16 @@ classDiagram
  
     class InterfaceGraphique {
         -int delaiMs
+        -bool pause
+        -int generation
         +surGeneration(Grille, int) void
-        +lancer() void
+        +lancer(Simulation) void
+        +basculerPause() void
+        +modifierDelai(int) void
     }
  
     class LecteurGrille {
-        +lire(string) Grille
+        +lire(string, TypeTopologie) Grille
     }
  
     class EcrivainGrille {
@@ -63,12 +67,14 @@ classDiagram
     class Cellule {
         -EtatPtr etat
         +estVivante() bool
+        +estObstacle() bool
         +evoluer(RegleDeVie, int) Cellule
     }
  
     class Etat {
         <<abstract>>
         +estVivant() bool
+        +estObstacle() bool
         +suivant(RegleDeVie, int) EtatPtr
     }
  
@@ -85,6 +91,7 @@ classDiagram
     class EtatObstacle {
         -bool vivant
         +estVivant() bool
+        +estObstacle() bool
         +suivant(RegleDeVie, int) EtatPtr
     }
  
@@ -101,7 +108,16 @@ classDiagram
  
     class Topologie {
         <<abstract>>
-        +resoudre(Position, int, int) optional~Position~
+        #int largeur
+        #int hauteur
+        +creer(TypeTopologie, int, int)$ Topologie
+        +resoudre(Position p, int dx, int dy) optional~Position~
+    }
+
+    class TypeTopologie {
+        <<enumeration>>
+        Plane
+        Torique
     }
  
     class TopologiePlane {
@@ -116,6 +132,8 @@ classDiagram
     Application ..> Simulation : crée
     Application ..> InterfaceConsole : crée
     Application ..> InterfaceGraphique : crée
+    Application ..> EcrivainGrille : crée
+    InterfaceGraphique ..> Simulation : pilote
  
     Simulation "1" --> "1" Grille : modifie
     Simulation "1" --> "1" RegleDeVie : applique
@@ -140,6 +158,8 @@ classDiagram
  
     RegleDeVie <|-- RegleConway
  
+    Topologie ..> TypeTopologie : choisit
+    LecteurGrille ..> TypeTopologie : utilise
     Topologie <|-- TopologiePlane
     Topologie <|-- TopologieTorique
  
