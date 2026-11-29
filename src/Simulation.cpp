@@ -1,5 +1,4 @@
 #include "Simulation.h"
-#include <stdexcept>
 #include <utility>
 
 Simulation::Simulation(Grille grille, std::shared_ptr<const RegleDeVie> regle)
@@ -13,8 +12,8 @@ void Simulation::iterer() {
 }
 
 bool Simulation::estStable() const {
-    // TODO : comparer grille_ et tampon_ après calcul (ou à la génération précédente).
-    throw std::logic_error("Simulation::estStable : pas encore implémentée");
+    // Après un échange, tampon_ contient la génération précédente.
+    return generation_ > 0 && grille_.sontIdentiques(tampon_);
 }
 
 void Simulation::ajouterObservateur(IObservateur* observateur) {

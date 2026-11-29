@@ -48,13 +48,28 @@ int Grille::nombreVoisinesVivantes(Position p) const {
     return compte;
 }
 
-void Grille::calculerSuivante(const RegleDeVie&, Grille&) const {
-    // TODO : pour chaque case, n = nombreVoisinesVivantes(p), puis
-    // tampon.setCellule(p, getCellule(p).evoluer(regle, n)).
-    throw std::logic_error("Grille::calculerSuivante : pas encore implémentée");
+void Grille::calculerSuivante(const RegleDeVie& regle, Grille& tampon) const {
+    if (tampon.largeur_ != largeur_ || tampon.hauteur_ != hauteur_) {
+        throw std::invalid_argument("Le tampon doit avoir les dimensions de la grille");
+    }
+    for (int y = 0; y < hauteur_; ++y) {
+        for (int x = 0; x < largeur_; ++x) {
+            const Position p{x, y};
+            const int voisines = nombreVoisinesVivantes(p);
+            tampon.cellules_[indice(p)] = getCellule(p).evoluer(regle, voisines);
+        }
+    }
 }
 
-bool Grille::sontIdentiques(const Grille&) const {
-    // TODO : comparer les cellules case par case.
-    throw std::logic_error("Grille::sontIdentiques : pas encore implémentée");
+bool Grille::sontIdentiques(const Grille& autre) const {
+    if (autre.largeur_ != largeur_ || autre.hauteur_ != hauteur_) {
+        return false;
+    }
+    for (std::size_t i = 0; i < cellules_.size(); ++i) {
+        // Les états sont partagés (flyweight) : même adresse = même état.
+        if (&cellules_[i].etat() != &autre.cellules_[i].etat()) {
+            return false;
+        }
+    }
+    return true;
 }
