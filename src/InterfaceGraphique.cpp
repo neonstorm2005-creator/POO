@@ -66,6 +66,18 @@ void InterfaceGraphique::lancer(Simulation& simulation) {
         static_cast<unsigned>(grille.largeur() * tailleCase),
         static_cast<unsigned>(grille.hauteur() * tailleCase)}),
     "Jeu de la vie");
+    const auto tailleEcran = sf::VideoMode::getDesktopMode().size;
+const auto tailleFenetre = fenetre.getSize();
+
+const int positionX =
+    (static_cast<int>(tailleEcran.x)
+     - static_cast<int>(tailleFenetre.x)) / 2;
+
+const int positionY =
+    (static_cast<int>(tailleEcran.y)
+     - static_cast<int>(tailleFenetre.y)) / 2;
+
+fenetre.setPosition({positionX, positionY});
     sf::Clock horloge;
 
     while (fenetre.isOpen()) {
