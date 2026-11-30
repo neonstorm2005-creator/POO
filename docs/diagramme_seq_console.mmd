@@ -9,10 +9,10 @@ sequenceDiagram
     participant E as EcrivainGrille
 
     U->>A: main fichier.txt --console 10
-    A->>L: lire("fichier.txt")
+    A->>L: lire("fichier.txt", topologie)
     L-->>A: Grille initiale
     A->>S: Simulation(grille, RegleConway)
-    A->>I: creer(EcrivainGrille)
+    A->>I: creer(EcrivainGrille, "fichier_out")
     A->>S: ajouterObservateur(I)
     A->>I: surGeneration(grille, 0)
     I->>E: ecrire(grille, "fichier_out", 0)
@@ -28,6 +28,7 @@ sequenceDiagram
         S->>S: echanger(grille, tampon)
         S->>I: surGeneration(grille, generation)
         I->>E: ecrire(grille, "fichier_out", generation)
+        A->>S: estStable()
     end
 
     A-->>U: fin de la simulation

@@ -16,3 +16,12 @@ Implémentation orientée objet du Jeu de la Vie de John Conway en C++ standard,
 ### Compilation
 ```bash
 make
+```
+
+## Utilisation
+```bash
+./main examples/glider.txt --console 40            # 40 générations, sorties dans glider_out/
+./main examples/glider.txt --console 40 --torique  # bords reliés (tore)
+./main examples/glider.txt --gui 100               # fenêtre SFML, 100 ms entre générations
+```
+Format d'un fichier : `largeur hauteur`, puis les lignes de valeurs (0 morte, 1 vivante, 2 obstacle mort, 3 obstacle vivant).

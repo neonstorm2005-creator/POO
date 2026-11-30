@@ -14,6 +14,8 @@ flowchart TD
     fenetre --> calcul
     calcul["Calculer la génération suivante (voir activité 2)"] --> notif["Notifier les observateurs"]
     notif --> stop{"Stable, N atteint ou fenêtre fermée ?"}
-    stop -->|non| attente["Mode graphique : attendre le délai et traiter les événements"]
+    stop -->|non| mode2{"Mode demandé ?"}
+    mode2 -->|console| calcul
+    mode2 -->|graphique| attente["Attendre le délai et traiter les événements"]
     attente --> calcul
     stop -->|oui| fin

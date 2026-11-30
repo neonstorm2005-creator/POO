@@ -1,13 +1,18 @@
 sequenceDiagram
     actor U as Utilisateur
     participant A as Application
-    participant F as InterfaceGraphique
+    participant L as LecteurGrille
     participant S as Simulation
+    participant F as InterfaceGraphique
     participant E as Evenements SFML
 
     U->>A: main fichier.txt --gui 100
-    A->>F: creer(simulation, delai 100 ms)
-    A->>F: lancer()
+    A->>L: lire("fichier.txt", topologie)
+    L-->>A: Grille initiale
+    A->>S: Simulation(grille, RegleConway)
+    A->>F: creer(delai 100 ms)
+    A->>S: ajouterObservateur(F)
+    A->>F: lancer(simulation)
 
     loop tant que la fenêtre est ouverte
         F->>E: pollEvent()
@@ -16,7 +21,7 @@ sequenceDiagram
         else touche plus ou moins
             F->>F: modifierDelai()
         else fermeture de la fenêtre
-            F->>F: fermer()
+            F->>F: fermer la fenêtre
         end
 
         alt non en pause et délai écoulé

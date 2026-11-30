@@ -18,11 +18,15 @@ public:
 
     const Cellule& getCellule(Position p) const;
     void setCellule(Position p, Cellule cellule);
+
+    // Nombre de voisines vivantes (8 directions), selon la topologie.
+    // Un obstacle vivant compte comme une voisine vivante.
     int nombreVoisinesVivantes(Position p) const;
 
-    // TODO : parcourir toutes les cases, calculer l'état suivant dans tampon.
+    // Calcule la génération suivante dans tampon (même dimensions). Cette grille n'est pas modifiée.
     void calculerSuivante(const RegleDeVie& regle, Grille& tampon) const;
-    // TODO : comparer case par case avec autre.
+
+    // Vrai si les deux grilles ont les mêmes dimensions et le même état dans chaque case.
     bool sontIdentiques(const Grille& autre) const;
 
 private:

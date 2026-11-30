@@ -13,7 +13,8 @@ public:
     Simulation(Grille grille, std::shared_ptr<const RegleDeVie> regle);
 
     void iterer();
-    bool estStable() const;  // TODO
+    // Vrai si la dernière génération est identique à la précédente.
+    bool estStable() const;
 
     // Les observateurs ne sont pas possédés par la simulation (agrégation).
     void ajouterObservateur(IObservateur* observateur);
