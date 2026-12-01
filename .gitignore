@@ -1,6 +1,7 @@
 # Exécutables et binaires
 main
 main-debug
+tests_unitaires
 *.o
 
 # Dossiers de sortie générés par le mode console
