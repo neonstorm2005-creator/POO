@@ -12,3 +12,5 @@ main-debug
 .vscode/
 .idea/
 /programme
+test-runner
+*:Zone.Identifier
