@@ -6,9 +6,9 @@ Simulation::Simulation(Grille grille, std::shared_ptr<const RegleDeVie> regle)
 
 void Simulation::iterer() {
     grille_.calculerSuivante(*regle_, tampon_);
-    std::swap(grille_, tampon_);
+    echanger();
     ++generation_;
-    notifierObservateurs();
+    notifier();
 }
 
 bool Simulation::estStable() const {
@@ -30,7 +30,11 @@ int Simulation::getGeneration() const {
     return generation_;
 }
 
-void Simulation::notifierObservateurs() const {
+void Simulation::echanger() {
+    std::swap(grille_, tampon_);
+}
+
+void Simulation::notifier() const {
     for (IObservateur* observateur : observateurs_) {
         observateur->surGeneration(grille_, generation_);
     }

@@ -1,6 +1,7 @@
 #include "InterfaceGraphique.h"
 #include <algorithm>
 #include <stdexcept>
+#include <string>
 #include "Simulation.h"
 
 #if __has_include(<SFML/Graphics.hpp>)
@@ -17,8 +18,6 @@ void InterfaceGraphique::surGeneration(const Grille&, int generation) {
 
 #ifdef JDV_AVEC_SFML
 namespace {
-constexpr int tailleCase = 10;
-
 sf::Color couleurCellule(const Cellule& cellule) {
     if (cellule.estObstacle()) {
         return cellule.estVivante() ? sf::Color(200, 120, 40) : sf::Color(90, 60, 40);
@@ -26,14 +25,22 @@ sf::Color couleurCellule(const Cellule& cellule) {
     return cellule.estVivante() ? sf::Color::White : sf::Color(25, 25, 25);
 }
 
-void dessiner(sf::RenderWindow& fenetre, const Grille& grille) {
+// Taille d'une case pour que la grille tienne dans 80 % de l'écran (entre 2 et 40 pixels).
+int calculerTailleCase(const Grille& grille) {
+    const auto ecran = sf::VideoMode::getDesktopMode().size;
+    const int maxLargeur = static_cast<int>(ecran.x) * 8 / 10 / grille.largeur();
+    const int maxHauteur = static_cast<int>(ecran.y) * 8 / 10 / grille.hauteur();
+    return std::clamp(std::min(maxLargeur, maxHauteur), 2, 40);
+}
+}  // namespace
+
+void InterfaceGraphique::dessiner(sf::RenderWindow& fenetre, const Grille& grille) const {
     fenetre.clear(sf::Color::Black);
-    sf::RectangleShape forme(sf::Vector2f(tailleCase - 1.0f, tailleCase - 1.0f));
+    const float cote = static_cast<float>(tailleCase_ > 3 ? tailleCase_ - 1 : tailleCase_);
+    sf::RectangleShape forme({cote, cote});
     for (int y = 0; y < grille.hauteur(); ++y) {
         for (int x = 0; x < grille.largeur(); ++x) {
-            forme.setPosition({
-    static_cast<float>(x * tailleCase),
-    static_cast<float>(y * tailleCase)});
+            forme.setPosition({static_cast<float>(x * tailleCase_), static_cast<float>(y * tailleCase_)});
             forme.setFillColor(couleurCellule(grille.getCellule({x, y})));
             fenetre.draw(forme);
         }
@@ -41,59 +48,64 @@ void dessiner(sf::RenderWindow& fenetre, const Grille& grille) {
     fenetre.display();
 }
 
-void traiterEvenement(const sf::Event& evenement,
-                     sf::RenderWindow& fenetre,
-                     InterfaceGraphique& interface) {
+void InterfaceGraphique::mettreAJourTitre(sf::RenderWindow& fenetre) const {
+    std::string titre = "Jeu de la vie - génération " + std::to_string(generation_) + " - "
+                        + std::to_string(delaiMs_) + " ms";
+    if (stable_) {
+        titre += " - stable";
+    } else if (pause_) {
+        titre += " - pause";
+    }
+    fenetre.setTitle(sf::String::fromUtf8(titre.begin(), titre.end()));
+}
+
+void InterfaceGraphique::traiterEvenement(const sf::Event& evenement, sf::RenderWindow& fenetre) {
     if (evenement.is<sf::Event::Closed>()) {
         fenetre.close();
-    } else if (const auto* touche =
-                   evenement.getIf<sf::Event::KeyPressed>()) {
-        if (touche->code == sf::Keyboard::Key::Space) {
-            interface.basculerPause();
-        } else if (touche->code == sf::Keyboard::Key::Add) {
-            interface.modifierDelai(-10);
-        } else if (touche->code == sf::Keyboard::Key::Subtract) {
-            interface.modifierDelai(10);
+    } else if (const auto* touche = evenement.getIf<sf::Event::KeyPressed>()) {
+        using Touche = sf::Keyboard::Key;
+        if (touche->code == Touche::Space) {
+            basculerPause();
+        } else if (touche->code == Touche::Add || touche->code == Touche::Equal) {
+            modifierDelai(-10);  // plus rapide
+        } else if (touche->code == Touche::Subtract || touche->code == Touche::Hyphen) {
+            modifierDelai(10);  // plus lent
         }
     }
 }
-}  // namespace
 
 void InterfaceGraphique::lancer(Simulation& simulation) {
     const Grille& grille = simulation.getGrille();
-    sf::RenderWindow fenetre(
-    sf::VideoMode({
-        static_cast<unsigned>(grille.largeur() * tailleCase),
-        static_cast<unsigned>(grille.hauteur() * tailleCase)}),
-    "Jeu de la vie");
-    const auto tailleEcran = sf::VideoMode::getDesktopMode().size;
-const auto tailleFenetre = fenetre.getSize();
+    tailleCase_ = calculerTailleCase(grille);
+    generation_ = simulation.getGeneration();
+    sf::RenderWindow fenetre(sf::VideoMode({static_cast<unsigned>(grille.largeur() * tailleCase_),
+                                            static_cast<unsigned>(grille.hauteur() * tailleCase_)}),
+                             "Jeu de la vie");
+    fenetre.setFramerateLimit(60);
 
-const int positionX =
-    (static_cast<int>(tailleEcran.x)
-     - static_cast<int>(tailleFenetre.x)) / 2;
+    // Centre la fenêtre sur l'écran.
+    const auto ecran = sf::VideoMode::getDesktopMode().size;
+    const auto taille = fenetre.getSize();
+    fenetre.setPosition({(static_cast<int>(ecran.x) - static_cast<int>(taille.x)) / 2,
+                         (static_cast<int>(ecran.y) - static_cast<int>(taille.y)) / 2});
+    mettreAJourTitre(fenetre);
 
-const int positionY =
-    (static_cast<int>(tailleEcran.y)
-     - static_cast<int>(tailleFenetre.y)) / 2;
-
-fenetre.setPosition({positionX, positionY});
     sf::Clock horloge;
-
     while (fenetre.isOpen()) {
         while (const auto evenement = fenetre.pollEvent()) {
-    traiterEvenement(*evenement, fenetre, *this);
-    }
-    if (!fenetre.isOpen()) {
-        break;
-    }
-        if (!pause_ && horloge.getElapsedTime().asMilliseconds() >= delaiMs_) {
+            traiterEvenement(*evenement, fenetre);
+            mettreAJourTitre(fenetre);
+        }
+        if (!fenetre.isOpen()) {
+            break;
+        }
+        if (!pause_ && !stable_ && horloge.getElapsedTime().asMilliseconds() >= delaiMs_) {
             simulation.iterer();
+            stable_ = simulation.estStable();  // arrêt automatique quand la grille n'évolue plus
             horloge.restart();
-            // TODO : arrêt automatique ou message quand simulation.estStable().
+            mettreAJourTitre(fenetre);
         }
         dessiner(fenetre, simulation.getGrille());
-        // TODO : adapter la taille des cases aux grandes grilles, afficher la génération.
     }
 }
 #else
@@ -116,6 +128,10 @@ int InterfaceGraphique::delaiMs() const {
 
 bool InterfaceGraphique::estEnPause() const {
     return pause_;
+}
+
+bool InterfaceGraphique::estStable() const {
+    return stable_;
 }
 
 int InterfaceGraphique::generation() const {

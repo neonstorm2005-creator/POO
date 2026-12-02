@@ -1,0 +1,51 @@
+@startuml diagramme_act_cycle-princ
+!include style.iuml
+skinparam partition {
+  BorderColor #546E7A
+  FontSize 14
+}
+' Jeu de la vie - Activité : cycle principal (Livrable 1, groupe 3)
+
+start
+partition "Application" {
+  :Lire les arguments de la ligne de commande;
+  if (Arguments valides ?) then (non)
+    :Afficher l'usage;
+    stop
+  else (oui)
+  endif
+  :Lire le fichier d'entrée (LecteurGrille);
+  if (Format conforme ?) then (non)
+    :Afficher l'erreur de format;
+    stop
+  else (oui)
+  endif
+  :Créer la Simulation;
+}
+if (Mode demandé ?) then (console)
+  partition "Mode console (Application pilote la boucle)" {
+    :Écrire la génération 0 (InterfaceConsole);
+    repeat
+      :Calculer la génération suivante\n(Simulation, voir figure 5);
+      :Échanger grille et tampon, notifier les observateurs;
+      :Écrire la génération dans le dossier de sortie\n(InterfaceConsole);
+    repeat while (N atteint ou grille stable ?) is (non) not (oui)
+    :Afficher le dossier des résultats;
+  }
+else (graphique)
+  partition "Mode graphique (InterfaceGraphique pilote la boucle)" {
+    :Ouvrir la fenêtre SFML;
+    repeat
+      :Traiter les événements\n(pause, délai, fermeture);
+      if (Non en pause, non stable\net délai écoulé ?) then (oui)
+        :Calculer la génération suivante\n(Simulation, voir figure 5);
+        :Échanger grille et tampon, notifier les observateurs;
+        :Vérifier si la grille est stable;
+      else (non)
+      endif
+      :Dessiner la grille;
+    repeat while (Fenêtre fermée ?) is (non) not (oui)
+  }
+endif
+stop
+@enduml

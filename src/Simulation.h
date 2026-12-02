@@ -23,7 +23,10 @@ public:
     int getGeneration() const;
 
 private:
-    void notifierObservateurs() const;
+    // Échange la grille courante et le tampon (double tampon).
+    void echanger();
+    // Prévient chaque observateur de la nouvelle génération.
+    void notifier() const;
 
     Grille grille_;
     Grille tampon_;

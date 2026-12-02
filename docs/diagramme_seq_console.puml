@@ -1,0 +1,85 @@
+@startuml diagramme_seq_console
+!include style.iuml
+hide footbox
+skinparam sequenceMessageAlign center
+' Jeu de la vie - Séquence du mode console (Livrable 1, groupe 3)
+autonumber
+
+actor Utilisateur as U
+participant ":Application" as A
+participant ":LecteurGrille" as L
+participant ":Simulation" as S
+participant "console:InterfaceConsole" as I
+participant ":EcrivainGrille" as W
+participant "grille:Grille" as G
+participant ":Topologie" as T
+participant ":Cellule" as C
+participant ":Etat" as E
+participant ":RegleConway" as R
+
+U -> A : executer(argc, argv)\n<i>main fichier.txt --console 10</i>
+activate A
+A -> A : lireParametres(argc, argv, p)
+A -> L : lire("fichier.txt", Plane)
+activate L
+L --> A : grille initiale
+deactivate L
+create S
+A -> S : Simulation(grille, make_shared<RegleConway>())
+create I
+A -> I : InterfaceConsole(EcrivainGrille(), "fichier_out")
+A -> S : ajouterObservateur(&console)
+A -> I : surGeneration(grille, 0)
+I -> W : ecrire(grille, "fichier_out", 0)
+
+loop getGeneration() < 10
+  A -> S : iterer()
+  activate S
+  S -> G : calculerSuivante(regle, tampon)
+  activate G
+  loop pour chaque position p
+    G -> G : nombreVoisinesVivantes(p)
+    loop pour chacun des 8 déplacements (dx, dy)
+      G -> T : resoudre(p, dx, dy)
+      T --> G : optional<Position>
+    end
+    G -> C : evoluer(regle, n)
+    activate C
+    C -> E : suivant(regle, n)
+    activate E
+    note right of E
+      Liaison dynamique :
+      EtatVivant, EtatMort ou
+      EtatObstacle répond.
+    end note
+    alt EtatVivant
+      E -> R : survivre(n)
+      R --> E : bool
+    else EtatMort
+      E -> R : naitre(n)
+      R --> E : bool
+    else EtatObstacle
+      E -> E : instance(vivant)
+    end
+    E --> C : EtatPtr (état partagé)
+    deactivate E
+    C --> G : nouvelle Cellule
+    deactivate C
+    G -> G : ranger la cellule dans tampon
+  end
+  deactivate G
+  S -> S : echanger()
+  S -> S : notifier()
+  S -> I : surGeneration(grille, generation)
+  I -> W : ecrire(grille, "fichier_out", generation)
+  deactivate S
+  A -> S : estStable()
+  S --> A : bool
+  break estStable()
+    A -> U : « Simulation stable à la génération g »
+  end
+end
+
+A --> U : « Résultats dans fichier_out/ »
+deactivate A
+@enduml

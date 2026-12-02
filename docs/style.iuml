@@ -1,0 +1,39 @@
+skinparam dpi 220
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #37474F
+skinparam BorderColor #37474F
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #8D6E63
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  HeaderBackgroundColor #ECEFF1
+}
+skinparam package {
+  BorderColor #546E7A
+  FontSize 15
+}
+skinparam sequence {
+  ParticipantBackgroundColor #ECEFF1
+  ParticipantBorderColor #37474F
+  ActorBorderColor #37474F
+  ActorBackgroundColor #ECEFF1
+  LifeLineBorderColor #78909C
+  LifeLineBackgroundColor #CFD8DC
+  GroupBorderColor #37474F
+  GroupHeaderFontSize 12
+}
+skinparam activity {
+  BackgroundColor #ECEFF1
+  BorderColor #37474F
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #37474F
+  StartColor #263238
+  EndColor #263238
+}
+skinparam swimlane {
+  BorderColor #546E7A
+  TitleFontSize 15
+}

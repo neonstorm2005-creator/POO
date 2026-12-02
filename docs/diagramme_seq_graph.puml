@@ -1,0 +1,65 @@
+@startuml diagramme_seq_graph
+!include style.iuml
+hide footbox
+skinparam sequenceMessageAlign center
+' Jeu de la vie - Séquence du mode graphique (Livrable 1, groupe 3)
+autonumber
+
+actor Utilisateur as U
+participant ":Application" as A
+participant ":LecteurGrille" as L
+participant ":Simulation" as S
+participant "grille:Grille" as G
+participant "interface:InterfaceGraphique" as F
+participant "fenetre:sf::RenderWindow" as W
+
+U -> A : executer(argc, argv)\n<i>main fichier.txt --gui 100</i>
+activate A
+A -> L : lire("fichier.txt", Plane)
+activate L
+L --> A : grille initiale
+deactivate L
+create S
+A -> S : Simulation(grille, make_shared<RegleConway>())
+create F
+A -> F : InterfaceGraphique(100)
+A -> S : ajouterObservateur(&interface)
+A -> F : lancer(simulation)
+activate F
+create W
+F -> W : ouvrir la fenêtre (taille selon tailleCase)
+
+loop fenetre.isOpen()
+  loop tant que pollEvent() renvoie un événement
+    F -> W : pollEvent()
+    W --> F : événement
+    F -> F : traiterEvenement(e, fenetre)
+    alt touche Espace
+      F -> F : basculerPause()
+    else touche + ou -
+      F -> F : modifierDelai(-10 ou +10)
+    else fermeture
+      F -> W : close()
+    end
+  end
+  opt non en pause, non stable et délai écoulé
+    F -> S : iterer()
+    activate S
+    S -> G : calculerSuivante(regle, tampon)
+    ref over G : Calcul d'une génération (voir figure 2)
+    S -> S : echanger()
+    S -> S : notifier()
+    S -> F : surGeneration(grille, generation)
+    deactivate S
+    F -> S : estStable()
+    S --> F : bool
+  end
+  F -> F : dessiner(fenetre, grille)
+  F -> W : draw() puis display()
+end
+
+F --> A : fenêtre fermée
+deactivate F
+A --> U : fin du programme
+deactivate A
+@enduml

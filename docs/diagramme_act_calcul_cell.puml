@@ -1,0 +1,36 @@
+@startuml diagramme_act_calcul_cell
+!include style.iuml
+' Jeu de la vie - Activité : calcul de l'état d'une cellule (Livrable 1, groupe 3)
+
+|Grille|
+start
+:Compter les voisines vivantes de p\nvia Topologie::resoudre (n);
+|Cellule|
+:evoluer(regle, n);
+|Etat|
+:suivant(regle, n);
+note right
+  Appel polymorphe :
+  chaque état répond
+  à sa façon
+end note
+switch (État courant ?)
+case (EtatVivant)
+  if (RegleDeVie::survivre(n) ?) then (oui)
+    :EtatVivant partagé;
+  else (non)
+    :EtatMort partagé;
+  endif
+case (EtatMort)
+  if (RegleDeVie::naitre(n) ?) then (oui)
+    :EtatVivant partagé;
+  else (non)
+    :EtatMort partagé;
+  endif
+case (EtatObstacle)
+  :Lui-même;
+endswitch
+|Grille|
+:Écrire la nouvelle cellule dans le tampon;
+stop
+@enduml

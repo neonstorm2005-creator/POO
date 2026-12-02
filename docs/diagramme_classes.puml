@@ -1,0 +1,205 @@
+@startuml diagramme_classes
+!include style.iuml
+' Jeu de la vie - Diagramme de classes (Livrable 1, groupe 3)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 40
+hide empty members
+
+class Application {
+  +executer(argc : int, argv : char*[]) : int
+  -{static} lireParametres(argc : int, argv : char*[], p : Parametres) : bool
+  -{static} afficherUsage() : void
+  -{static} dossierSortie(fichier : string) : string
+  -{static} lancerConsole(p : Parametres) : int
+  -{static} lancerGraphique(p : Parametres) : int
+}
+
+package "Couche présentation" #E8F0FE {
+  class InterfaceConsole {
+    -ecrivain : EcrivainGrille
+    -dossierSortie : string
+    +InterfaceConsole(ecrivain : EcrivainGrille, dossierSortie : string)
+    +surGeneration(g : Grille, generation : int) : void
+  }
+  class InterfaceGraphique {
+    -delaiMs : int
+    -pause : bool
+    -stable : bool
+    -generation : int
+    -tailleCase : int
+    +InterfaceGraphique(delaiMs : int)
+    +surGeneration(g : Grille, generation : int) : void
+    +lancer(s : Simulation) : void
+    +basculerPause() : void
+    +modifierDelai(variation : int) : void
+    +delaiMs() : int
+    +estEnPause() : bool
+    +estStable() : bool
+    +generation() : int
+    -traiterEvenement(e : sf::Event, fenetre : sf::RenderWindow) : void
+    -dessiner(fenetre : sf::RenderWindow, g : Grille) : void
+    -mettreAJourTitre(fenetre : sf::RenderWindow) : void
+  }
+}
+
+package "Couche métier" #EAF6EA {
+  class Simulation {
+    -grille : Grille
+    -tampon : Grille
+    -regle : shared_ptr<const RegleDeVie>
+    -generation : int
+    -observateurs : vector<IObservateur*>
+    +Simulation(grille : Grille, regle : shared_ptr<const RegleDeVie>)
+    +iterer() : void
+    +estStable() : bool
+    +ajouterObservateur(o : IObservateur*) : void
+    +getGrille() : Grille
+    +getGeneration() : int
+    -echanger() : void
+    -notifier() : void
+  }
+  interface IObservateur {
+    +surGeneration(g : Grille, generation : int) : void
+  }
+  class Grille {
+    -largeur : int
+    -hauteur : int
+    -cellules : vector<Cellule>
+    -topologie : shared_ptr<const Topologie>
+    +Grille(largeur : int, hauteur : int, topologie : shared_ptr<const Topologie>)
+    +largeur() : int
+    +hauteur() : int
+    +getCellule(p : Position) : Cellule
+    +setCellule(p : Position, c : Cellule) : void
+    +nombreVoisinesVivantes(p : Position) : int
+    +calculerSuivante(regle : RegleDeVie, tampon : Grille) : void
+    +sontIdentiques(autre : Grille) : bool
+    -indice(p : Position) : size_t
+  }
+  class Position <<struct>> {
+    +x : int
+    +y : int
+    +operator==(autre : Position) : bool
+    +operator!=(autre : Position) : bool
+  }
+  class Cellule {
+    -etat : EtatPtr
+    +Cellule(etat : EtatPtr = EtatMort::instance())
+    +estVivante() : bool
+    +estObstacle() : bool
+    +evoluer(regle : RegleDeVie, voisinesVivantes : int) : Cellule
+    +etat() : Etat
+  }
+  abstract class Etat {
+    +{abstract} estVivant() : bool
+    +estObstacle() : bool
+    +{abstract} suivant(regle : RegleDeVie, voisinesVivantes : int) : EtatPtr
+  }
+  class EtatVivant {
+    +{static} instance() : EtatPtr
+    +estVivant() : bool
+    +suivant(regle : RegleDeVie, voisinesVivantes : int) : EtatPtr
+  }
+  class EtatMort {
+    +{static} instance() : EtatPtr
+    +estVivant() : bool
+    +suivant(regle : RegleDeVie, voisinesVivantes : int) : EtatPtr
+  }
+  class EtatObstacle {
+    -vivant : bool
+    +EtatObstacle(vivant : bool)
+    +{static} instance(vivant : bool) : EtatPtr
+    +estVivant() : bool
+    +estObstacle() : bool
+    +suivant(regle : RegleDeVie, voisinesVivantes : int) : EtatPtr
+  }
+  abstract class RegleDeVie {
+    +{abstract} naitre(voisinesVivantes : int) : bool
+    +{abstract} survivre(voisinesVivantes : int) : bool
+  }
+  class RegleConway {
+    +naitre(voisinesVivantes : int) : bool
+    +survivre(voisinesVivantes : int) : bool
+  }
+  abstract class Topologie {
+    #largeur : int
+    #hauteur : int
+    +Topologie(largeur : int, hauteur : int)
+    +{static} creer(type : TypeTopologie, largeur : int, hauteur : int) : shared_ptr<const Topologie>
+    +{abstract} resoudre(p : Position, dx : int, dy : int) : optional<Position>
+    +largeur() : int
+    +hauteur() : int
+  }
+  class TopologiePlane {
+    +resoudre(p : Position, dx : int, dy : int) : optional<Position>
+  }
+  class TopologieTorique {
+    +resoudre(p : Position, dx : int, dy : int) : optional<Position>
+  }
+  enum TypeTopologie {
+    Plane
+    Torique
+  }
+}
+
+package "Couche données" #FFF4E0 {
+  class LecteurGrille {
+    +lire(chemin : string, type : TypeTopologie) : Grille
+  }
+  class EcrivainGrille {
+    +ecrire(g : Grille, dossier : string, generation : int) : void
+  }
+}
+
+package "Tests" #F3E8FD {
+  class TestsUnitaires {
+    +verifier(initiale : Grille, attendue : Grille, n : int) : bool
+    +lancerTous() : int
+    -{static} grilleDepuis(lignes : vector<string>, type : TypeTopologie) : Grille
+  }
+}
+
+' --- Application (point d'entrée)
+Application ..> LecteurGrille : utilise
+Application ..> Simulation : crée
+Application ..> RegleConway : crée
+Application ..> InterfaceConsole : crée
+Application ..> InterfaceGraphique : crée
+
+' --- Présentation
+IObservateur <|.. InterfaceConsole
+IObservateur <|.. InterfaceGraphique
+InterfaceConsole *-- "1" EcrivainGrille
+InterfaceGraphique ..> Simulation : pilote
+
+' --- Métier
+Simulation "1" *-- "2" Grille : grille, tampon
+Simulation "1" --> "1" RegleDeVie : applique
+Simulation "1" o-- "0..*" IObservateur : notifie
+Grille "1" *-- "n" Cellule : contient
+Grille "1" --> "1" Topologie : utilise
+Grille ..> Position : indexe
+Cellule "n" --> "1" Etat : état partagé
+Etat ..> RegleDeVie : consulte
+Etat <|-- EtatVivant
+Etat <|-- EtatMort
+Etat <|-- EtatObstacle
+RegleDeVie <|-- RegleConway
+Topologie <|-- TopologiePlane
+Topologie <|-- TopologieTorique
+Topologie ..> TypeTopologie : creer()
+
+' --- Données
+LecteurGrille ..> Grille : crée
+LecteurGrille ..> TypeTopologie : utilise
+EcrivainGrille ..> Grille : lit
+
+' --- Tests
+TestsUnitaires ..> Simulation : fait évoluer
+TestsUnitaires ..> Grille : compare
+
+InterfaceConsole -[hidden]down- EcrivainGrille
+InterfaceGraphique -[hidden]down- LecteurGrille
+@enduml
