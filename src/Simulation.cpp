@@ -1,37 +1,34 @@
 #include "Simulation.h"
 #include <utility>
 
-Simulation::Simulation(Grille grille, std::shared_ptr<const RegleDeVie> regle)
-    : grille_(std::move(grille)), tampon_(grille_), regle_(std::move(regle)) {}
+// Le tampon est une copie de la grille de départ : il a donc la même taille et la même topologie.
+Simulation::Simulation(Grille grilleInitiale, std::shared_ptr<RegleDeVie> regleDeVie)
+    : grille(grilleInitiale), tampon(grilleInitiale), regle(regleDeVie), generation(0) {}
 
 void Simulation::iterer() {
-    grille_.calculerSuivante(*regle_, tampon_);
-    std::swap(grille_, tampon_);
-    ++generation_;
-    notifierObservateurs();
+    grille.calculerSuivante(*regle, tampon);
+    std::swap(grille, tampon);  // echanger(grille, tampon) dans le diagramme de séquence
+    generation++;
+    for (IObservateur* observateur : observateurs) {
+        observateur->surGeneration(grille, generation);
+    }
 }
 
 bool Simulation::estStable() const {
-    // Après un échange, tampon_ contient la génération précédente.
-    return generation_ > 0 && grille_.sontIdentiques(tampon_);
+    if (generation == 0) {
+        return false;  // aucune génération n'a encore été calculée
+    }
+    return grille.sontIdentiques(tampon);
 }
 
 void Simulation::ajouterObservateur(IObservateur* observateur) {
-    if (observateur != nullptr) {
-        observateurs_.push_back(observateur);
-    }
+    observateurs.push_back(observateur);
 }
 
 const Grille& Simulation::getGrille() const {
-    return grille_;
+    return grille;
 }
 
 int Simulation::getGeneration() const {
-    return generation_;
-}
-
-void Simulation::notifierObservateurs() const {
-    for (IObservateur* observateur : observateurs_) {
-        observateur->surGeneration(grille_, generation_);
-    }
+    return generation;
 }

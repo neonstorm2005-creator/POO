@@ -1,26 +1,42 @@
+// =============================================================================
+// InterfaceGraphique.h
+// Observateur du mode graphique, avec SFML 3. C'est la seule classe qui
+// utilise SFML : la logique du jeu n'en dépend pas.
+//
+// lancer() ouvre la fenêtre et répète, tant qu'elle est ouverte :
+//   1. traiter les événements (Espace = pause, + / - = délai, fermeture) ;
+//   2. appeler iterer() si on n'est pas en pause et que le délai est écoulé ;
+//   3. dessiner la grille.
+// Quand la grille n'évolue plus, la simulation se met en pause toute seule.
+// =============================================================================
 #pragma once
+#include <SFML/Graphics.hpp>
+#include "Grille.h"
 #include "IObservateur.h"
+#include "Position.h"
 
 class Simulation;
 
-// Observateur en mode graphique (SFML). Sans SFML installée, lancer() lève une erreur claire.
-class InterfaceGraphique final : public IObservateur {
+class InterfaceGraphique : public IObservateur {
 public:
-    explicit InterfaceGraphique(int delaiMs);
+    explicit InterfaceGraphique(int delai);
 
-    void surGeneration(const Grille& grille, int generation) override;
-
-    // Ouvre la fenêtre et boucle jusqu'à sa fermeture (Espace = pause, + / - = délai).
+    void surGeneration(const Grille& grille, int numero) override;
     void lancer(Simulation& simulation);
-
     void basculerPause();
     void modifierDelai(int variation);
-    int delaiMs() const;
-    bool estEnPause() const;
-    int generation() const;
 
 private:
-    int delaiMs_;
-    bool pause_ = false;
-    int generation_ = 0;
+    void ouvrirFenetre(const Grille& grille);
+    void traiterEvenements();
+    void traiterTouche(sf::Keyboard::Key touche);
+    void avancer(Simulation& simulation, sf::Clock& horloge);
+    void dessiner(const Grille& grille);
+    void dessinerCellule(Position p, const Cellule& cellule, float cote);
+    sf::Color couleurCellule(const Cellule& cellule) const;
+
+    int delaiMs;  // temps entre deux générations, en millisecondes
+    bool pause;
+    int generation;
+    sf::RenderWindow fenetre;
 };

@@ -1,73 +1,67 @@
 #include "Grille.h"
-#include <optional>
 #include <stdexcept>
-#include <utility>
+#include "RegleDeVie.h"
 
-Grille::Grille(int largeur, int hauteur, std::shared_ptr<const Topologie> topologie)
-    : largeur_(largeur),
-      hauteur_(hauteur),
-      cellules_(static_cast<std::size_t>(largeur) * static_cast<std::size_t>(hauteur)),
-      topologie_(std::move(topologie)) {}
+Grille::Grille(int largeurGrille, int hauteurGrille, std::shared_ptr<Topologie> topologieGrille)
+    : largeur(largeurGrille), hauteur(hauteurGrille), cellules(largeurGrille * hauteurGrille), topologie(topologieGrille) {}
 
-int Grille::largeur() const {
-    return largeur_;
+int Grille::getLargeur() const {
+    return largeur;
 }
 
-int Grille::hauteur() const {
-    return hauteur_;
+int Grille::getHauteur() const {
+    return hauteur;
 }
 
-std::size_t Grille::indice(Position p) const {
-    if (p.x < 0 || p.y < 0 || p.x >= largeur_ || p.y >= hauteur_) {
-        throw std::out_of_range("Position hors de la grille");
+Cellule Grille::getCellule(Position p) const {
+    if (p.x < 0 || p.x >= largeur || p.y < 0 || p.y >= hauteur) {
+        throw std::out_of_range("Position en dehors de la grille");
     }
-    return static_cast<std::size_t>(p.y) * static_cast<std::size_t>(largeur_) + static_cast<std::size_t>(p.x);
-}
-
-const Cellule& Grille::getCellule(Position p) const {
-    return cellules_[indice(p)];
+    return cellules[p.y * largeur + p.x];
 }
 
 void Grille::setCellule(Position p, Cellule cellule) {
-    cellules_[indice(p)] = std::move(cellule);
+    if (p.x < 0 || p.x >= largeur || p.y < 0 || p.y >= hauteur) {
+        throw std::out_of_range("Position en dehors de la grille");
+    }
+    cellules[p.y * largeur + p.x] = cellule;
 }
 
 int Grille::nombreVoisinesVivantes(Position p) const {
-    int compte = 0;
-    for (int dy = -1; dy <= 1; ++dy) {
-        for (int dx = -1; dx <= 1; ++dx) {
-            if (dx == 0 && dy == 0) {
-                continue;
-            }
-            std::optional<Position> voisine = topologie_->resoudre(p, dx, dy);
-            if (voisine && getCellule(*voisine).estVivante()) {
-                ++compte;
+    int nombre = 0;
+    for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+            std::optional<Position> voisine = topologie->resoudre(p, dx, dy);
+            // (dx, dy) = (0, 0) est la cellule elle-même : ce n'est pas une voisine.
+            if ((dx != 0 || dy != 0) && voisine.has_value() && getCellule(voisine.value()).estVivante()) {
+                nombre++;
             }
         }
     }
-    return compte;
+    return nombre;
 }
 
-void Grille::calculerSuivante(const RegleDeVie& regle, Grille& tampon) const {
-    if (tampon.largeur_ != largeur_ || tampon.hauteur_ != hauteur_) {
-        throw std::invalid_argument("Le tampon doit avoir les dimensions de la grille");
-    }
-    for (int y = 0; y < hauteur_; ++y) {
-        for (int x = 0; x < largeur_; ++x) {
-            const Position p{x, y};
-            const int voisines = nombreVoisinesVivantes(p);
-            tampon.cellules_[indice(p)] = getCellule(p).evoluer(regle, voisines);
+void Grille::calculerSuivante(const RegleDeVie& regle, Grille& destination) const {
+    for (int y = 0; y < hauteur; y++) {
+        for (int x = 0; x < largeur; x++) {
+            Cellule cellule = getCellule({x, y});
+            int voisines = 0;
+            if (!cellule.estObstacle()) {  // un obstacle garde son état : inutile de compter ses voisines
+                voisines = nombreVoisinesVivantes({x, y});
+            }
+            destination.setCellule({x, y}, cellule.evoluer(regle, voisines));
         }
     }
 }
 
 bool Grille::sontIdentiques(const Grille& autre) const {
-    if (autre.largeur_ != largeur_ || autre.hauteur_ != hauteur_) {
+    if (largeur != autre.largeur || hauteur != autre.hauteur) {
         return false;
     }
-    for (std::size_t i = 0; i < cellules_.size(); ++i) {
-        // Les états sont partagés (flyweight) : même adresse = même état.
-        if (&cellules_[i].etat() != &autre.cellules_[i].etat()) {
+    for (size_t i = 0; i < cellules.size(); i++) {
+        // Deux cellules sont identiques si elles sont toutes les deux vivantes (ou mortes)
+        // et toutes les deux obstacles (ou non).
+        if (cellules[i].estVivante() != autre.cellules[i].estVivante() || cellules[i].estObstacle() != autre.cellules[i].estObstacle()) {
             return false;
         }
     }

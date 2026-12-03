@@ -1,5 +1,11 @@
+// =============================================================================
+// Grille.h
+// Plateau de largeur x hauteur cellules.
+// Les cellules sont rangées dans un vector "à plat", ligne par ligne :
+// la case (x, y) se trouve à l'indice y * largeur + x.
+// La grille connaît sa topologie pour trouver les voisines d'une case.
+// =============================================================================
 #pragma once
-#include <cstddef>
 #include <memory>
 #include <vector>
 #include "Cellule.h"
@@ -8,32 +14,31 @@
 
 class RegleDeVie;
 
-// Plateau de cellules. Les cellules sont rangées ligne par ligne (index = y * largeur + x).
 class Grille {
 public:
-    Grille(int largeur, int hauteur, std::shared_ptr<const Topologie> topologie);
+    // Toutes les cellules sont mortes au départ.
+    Grille(int largeurGrille, int hauteurGrille, std::shared_ptr<Topologie> topologieGrille);
 
-    int largeur() const;
-    int hauteur() const;
+    int getLargeur() const;
+    int getHauteur() const;
 
-    const Cellule& getCellule(Position p) const;
+    // Lèvent std::out_of_range si la position est en dehors de la grille.
+    Cellule getCellule(Position p) const;
     void setCellule(Position p, Cellule cellule);
 
-    // Nombre de voisines vivantes (8 directions), selon la topologie.
-    // Un obstacle vivant compte comme une voisine vivante.
+    // Nombre de voisines vivantes de p parmi les 8 cases autour.
     int nombreVoisinesVivantes(Position p) const;
 
-    // Calcule la génération suivante dans tampon (même dimensions). Cette grille n'est pas modifiée.
-    void calculerSuivante(const RegleDeVie& regle, Grille& tampon) const;
+    // Calcule la génération suivante et l'écrit dans destination (le tampon).
+    // Cette grille n'est pas modifiée : on ne lit jamais une case déjà mise à jour.
+    void calculerSuivante(const RegleDeVie& regle, Grille& destination) const;
 
-    // Vrai si les deux grilles ont les mêmes dimensions et le même état dans chaque case.
+    // Vrai si les deux grilles ont la même taille et les mêmes cellules.
     bool sontIdentiques(const Grille& autre) const;
 
 private:
-    std::size_t indice(Position p) const;
-
-    int largeur_;
-    int hauteur_;
-    std::vector<Cellule> cellules_;
-    std::shared_ptr<const Topologie> topologie_;
+    int largeur;
+    int hauteur;
+    std::vector<Cellule> cellules;
+    std::shared_ptr<Topologie> topologie;
 };

@@ -1,9 +1,8 @@
 #include "InterfaceConsole.h"
-#include <utility>
 
-InterfaceConsole::InterfaceConsole(EcrivainGrille ecrivain, std::string dossierSortie)
-    : ecrivain_(std::move(ecrivain)), dossierSortie_(std::move(dossierSortie)) {}
+InterfaceConsole::InterfaceConsole(EcrivainGrille ecrivainGrille, std::string dossier)
+    : ecrivain(ecrivainGrille), dossierSortie(dossier) {}
 
 void InterfaceConsole::surGeneration(const Grille& grille, int generation) {
-    ecrivain_.ecrire(grille, dossierSortie_, generation);
+    ecrivain.ecrire(grille, dossierSortie, generation);
 }

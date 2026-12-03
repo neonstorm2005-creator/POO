@@ -1,37 +1,39 @@
 #include "EcrivainGrille.h"
 #include <filesystem>
-#include <fstream>
 #include <stdexcept>
 
-namespace {
-int valeurCellule(const Cellule& cellule) {
-    if (cellule.estObstacle()) {
-        return cellule.estVivante() ? 3 : 2;
-    }
-    return cellule.estVivante() ? 1 : 0;
-}
-}  // namespace
-
 void EcrivainGrille::ecrire(const Grille& grille, const std::string& dossier, int generation) const {
-    std::filesystem::create_directories(dossier);
-    const std::string chemin = dossier + "/generation_" + std::to_string(generation) + ".txt";
-
+    std::filesystem::create_directories(dossier);  // fonction de la bibliothèque standard (C++17)
+    std::string chemin = dossier + "/generation_" + std::to_string(generation) + ".txt";
     std::ofstream fichier(chemin);
     if (!fichier) {
-        throw std::runtime_error("Impossible d'écrire " + chemin);
+        throw std::runtime_error("impossible d'écrire le fichier " + chemin);
     }
+    fichier << grille.getHauteur() << " " << grille.getLargeur() << "\n";
+    for (int y = 0; y < grille.getHauteur(); y++) {
+        ecrireLigne(fichier, grille, y);
+    }
+}
 
-    fichier << grille.largeur() << ' ' << grille.hauteur() << '\n';
-    for (int y = 0; y < grille.hauteur(); ++y) {
-        for (int x = 0; x < grille.largeur(); ++x) {
-            if (x > 0) {
-                fichier << ' ';
-            }
-            fichier << valeurCellule(grille.getCellule({x, y}));
+void EcrivainGrille::ecrireLigne(std::ofstream& fichier, const Grille& grille, int y) const {
+    for (int x = 0; x < grille.getLargeur(); x++) {
+        if (x > 0) {
+            fichier << " ";
         }
-        fichier << '\n';
+        fichier << valeurCellule(grille.getCellule({x, y}));
     }
-    if (!fichier) {
-        throw std::runtime_error("Erreur d'écriture dans " + chemin);
+    fichier << "\n";
+}
+
+int EcrivainGrille::valeurCellule(const Cellule& cellule) const {
+    if (cellule.estObstacle() && cellule.estVivante()) {
+        return 3;
     }
+    if (cellule.estObstacle()) {
+        return 2;
+    }
+    if (cellule.estVivante()) {
+        return 1;
+    }
+    return 0;
 }

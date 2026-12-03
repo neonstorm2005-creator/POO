@@ -1,19 +1,24 @@
+// =============================================================================
+// Cellule.h
+// Une case de la grille. Elle possède un état (EtatPtr) et délègue tout à cet
+// état : la cellule ne connaît pas les règles du jeu.
+// =============================================================================
 #pragma once
 #include "Etat.h"
-#include "EtatMort.h"
 
 class RegleDeVie;
 
-// Une cellule porte un état partagé ; elle sait calculer son état suivant.
 class Cellule {
 public:
-    Cellule(EtatPtr etat = EtatMort::instance());
+    Cellule();  // une cellule créée sans état est morte
+    explicit Cellule(EtatPtr etatInitial);
 
     bool estVivante() const;
     bool estObstacle() const;
+
+    // Renvoie la cellule de la génération suivante (la cellule actuelle n'est pas modifiée).
     Cellule evoluer(const RegleDeVie& regle, int voisinesVivantes) const;
-    const Etat& etat() const;
 
 private:
-    EtatPtr etat_;
+    EtatPtr etat;
 };

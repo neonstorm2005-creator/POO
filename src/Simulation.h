@@ -1,33 +1,38 @@
+// =============================================================================
+// Simulation.h
+// Fait évoluer la grille d'une génération à chaque appel de iterer().
+//
+// Double tampon : "grille" contient la génération courante et "tampon" reçoit
+// la suivante, puis on échange les deux. Après l'échange, "tampon" contient la
+// génération précédente : on peut donc savoir si la grille a changé (estStable).
+// =============================================================================
 #pragma once
 #include <memory>
 #include <vector>
 #include "Grille.h"
 #include "IObservateur.h"
+#include "RegleDeVie.h"
 
-class RegleDeVie;
-
-// Moteur de simulation : fait évoluer la grille et prévient les observateurs.
-// Double tampon : grille_ est la génération courante, tampon_ reçoit la suivante.
 class Simulation {
 public:
-    Simulation(Grille grille, std::shared_ptr<const RegleDeVie> regle);
+    Simulation(Grille grilleInitiale, std::shared_ptr<RegleDeVie> regleDeVie);
 
+    // Calcule la génération suivante, échange grille et tampon, puis prévient les observateurs.
     void iterer();
-    // Vrai si la dernière génération est identique à la précédente.
+
+    // Vrai si la dernière génération calculée est identique à la précédente.
     bool estStable() const;
 
-    // Les observateurs ne sont pas possédés par la simulation (agrégation).
+    // L'observateur n'appartient pas à la simulation (agrégation) : il doit rester en vie pendant la simulation.
     void ajouterObservateur(IObservateur* observateur);
 
     const Grille& getGrille() const;
     int getGeneration() const;
 
 private:
-    void notifierObservateurs() const;
-
-    Grille grille_;
-    Grille tampon_;
-    std::shared_ptr<const RegleDeVie> regle_;
-    int generation_ = 0;
-    std::vector<IObservateur*> observateurs_;
+    Grille grille;
+    Grille tampon;
+    std::shared_ptr<RegleDeVie> regle;
+    int generation;
+    std::vector<IObservateur*> observateurs;
 };
