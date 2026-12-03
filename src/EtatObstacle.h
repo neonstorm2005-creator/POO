@@ -1,15 +1,24 @@
+// =============================================================================
+// EtatObstacle.h
+// Cellule obstacle (bonus) : son état n'évolue jamais.
+// Un obstacle est vivant (il compte comme voisine vivante) ou mort.
+// =============================================================================
 #pragma once
 #include "Etat.h"
 
-// Obstacle : case qui ne change jamais. Elle est soit vivante, soit morte,
-// selon ce qu'elle était à la pose, et son état ne bouge plus.
-class EtatObstacle final : public Etat {
+class EtatObstacle : public Etat {
 public:
-    explicit EtatObstacle(bool vivant);
+    explicit EtatObstacle(bool estVivantAuDepart);
+
+    // Renvoie l'obstacle vivant ou l'obstacle mort, partagés par toutes les cellules.
     static EtatPtr instance(bool vivant);
+
     bool estVivant() const override;
     bool estObstacle() const override;
+
+    // Un obstacle garde son état : il renvoie toujours le même état.
     EtatPtr suivant(const RegleDeVie& regle, int voisinesVivantes) const override;
+
 private:
-    bool vivant_;
+    bool vivant;
 };

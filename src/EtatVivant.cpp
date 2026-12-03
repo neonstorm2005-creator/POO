@@ -3,8 +3,9 @@
 #include "RegleDeVie.h"
 
 EtatPtr EtatVivant::instance() {
-    static const EtatPtr unique = std::make_shared<const EtatVivant>();
-    return unique;
+    // Variable static : elle n'est créée qu'au premier appel, puis réutilisée.
+    static EtatPtr etatPartage = std::make_shared<EtatVivant>();
+    return etatPartage;
 }
 
 bool EtatVivant::estVivant() const {
@@ -12,5 +13,8 @@ bool EtatVivant::estVivant() const {
 }
 
 EtatPtr EtatVivant::suivant(const RegleDeVie& regle, int voisinesVivantes) const {
-    return regle.survivre(voisinesVivantes) ? instance() : EtatMort::instance();
+    if (regle.survivre(voisinesVivantes)) {
+        return EtatVivant::instance();
+    }
+    return EtatMort::instance();
 }
