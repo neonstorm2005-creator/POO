@@ -1,25 +1,29 @@
+// =============================================================================
+// Application.h
+// Point d'entrée du programme : lit les arguments, construit les objets
+// (lecteur, simulation, interface) et lance le mode choisi.
+//
+// Utilisation :
+//   ./main fichier.txt --console N [--torique]   écrit les N premières générations
+//   ./main fichier.txt --gui DELAI [--torique]   fenêtre SFML, DELAI ms entre deux générations
+// =============================================================================
 #pragma once
 #include <string>
+#include <vector>
 #include "Topologie.h"
 
-// Point d'entrée logique : lit les arguments et lance le mode choisi.
-// Usage : main fichier.txt --console N [--torique]
-//         main fichier.txt --gui delai_ms [--torique]
 class Application {
 public:
-    int executer(int argc, char* argv[]) const;
+    // args = arguments de la ligne de commande, sans le nom du programme.
+    // Renvoie 0 si tout s'est bien passé, 1 en cas d'erreur.
+    int executer(const std::vector<std::string>& args) const;
 
 private:
-    struct Parametres {
-        std::string fichier;
-        bool modeConsole = true;
-        int valeur = 0;  // N générations (console) ou délai en ms (graphique)
-        TypeTopologie topologie = TypeTopologie::Plane;
-    };
-
-    static bool lireParametres(int argc, char* argv[], Parametres& parametres);
-    static void afficherUsage();
-    static std::string dossierSortie(const std::string& fichier);
-    static int lancerConsole(const Parametres& parametres);
-    static int lancerGraphique(const Parametres& parametres);
+    bool argumentsValides(const std::vector<std::string>& args) const;
+    bool estUnNombrePositif(const std::string& texte) const;
+    void afficherUsage() const;
+    int lancer(const std::vector<std::string>& args) const;
+    int lancerConsole(const std::string& fichier, int iterations, TypeTopologie type) const;
+    int lancerGraphique(const std::string& fichier, int delaiMs, TypeTopologie type) const;
+    std::string dossierSortie(const std::string& fichier) const;
 };
