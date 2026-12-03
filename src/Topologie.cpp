@@ -2,19 +2,11 @@
 #include "TopologiePlane.h"
 #include "TopologieTorique.h"
 
-Topologie::Topologie(int largeur, int hauteur) : largeur_(largeur), hauteur_(hauteur) {}
+Topologie::Topologie(int largeurGrille, int hauteurGrille) : largeur(largeurGrille), hauteur(hauteurGrille) {}
 
-std::shared_ptr<const Topologie> Topologie::creer(TypeTopologie type, int largeur, int hauteur) {
+std::shared_ptr<Topologie> Topologie::creer(TypeTopologie type, int largeurGrille, int hauteurGrille) {
     if (type == TypeTopologie::Torique) {
-        return std::make_shared<const TopologieTorique>(largeur, hauteur);
+        return std::make_shared<TopologieTorique>(largeurGrille, hauteurGrille);
     }
-    return std::make_shared<const TopologiePlane>(largeur, hauteur);
-}
-
-int Topologie::largeur() const {
-    return largeur_;
-}
-
-int Topologie::hauteur() const {
-    return hauteur_;
+    return std::make_shared<TopologiePlane>(largeurGrille, hauteurGrille);
 }

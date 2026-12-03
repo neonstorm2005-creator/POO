@@ -1,10 +1,11 @@
+// =============================================================================
+// Position.h
+// Coordonnées d'une case de la grille : x = colonne, y = ligne (0 en haut à gauche).
+// C'est une simple structure de données, sans méthode.
+// =============================================================================
 #pragma once
 
-// Coordonnées d'une case de la grille.
 struct Position {
-    int x = 0;
-    int y = 0;
-
-    bool operator==(const Position& autre) const { return x == autre.x && y == autre.y; }
-    bool operator!=(const Position& autre) const { return !(*this == autre); }
+    int x;
+    int y;
 };

@@ -1,9 +1,15 @@
+// =============================================================================
+// TopologieTorique.h
+// Grille torique (bonus) : les bords sont reliés.
+// La colonne 0 est voisine de la colonne largeur - 1, et la ligne 0 de la
+// ligne hauteur - 1 : une voisine existe donc toujours.
+// =============================================================================
 #pragma once
 #include "Topologie.h"
 
-// Tore : les bords se rejoignent (la case à gauche de x = 0 est x = largeur - 1).
-class TopologieTorique final : public Topologie {
+class TopologieTorique : public Topologie {
 public:
-    using Topologie::Topologie;
+    TopologieTorique(int largeurGrille, int hauteurGrille);
+
     std::optional<Position> resoudre(Position p, int dx, int dy) const override;
 };

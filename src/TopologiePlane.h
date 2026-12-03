@@ -1,9 +1,13 @@
+// =============================================================================
+// TopologiePlane.h
+// Grille plane : une case située en dehors de la grille n'existe pas.
+// =============================================================================
 #pragma once
 #include "Topologie.h"
 
-// Plan : les bords sont des limites, il n'y a pas de voisine au-delà.
-class TopologiePlane final : public Topologie {
+class TopologiePlane : public Topologie {
 public:
-    using Topologie::Topologie;
+    TopologiePlane(int largeurGrille, int hauteurGrille);
+
     std::optional<Position> resoudre(Position p, int dx, int dy) const override;
 };

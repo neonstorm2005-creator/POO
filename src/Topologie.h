@@ -1,27 +1,30 @@
+// =============================================================================
+// Topologie.h
+// Classe abstraite : la forme de la grille (plane ou torique).
+// resoudre() donne la position de la voisine située au déplacement (dx, dy)
+// de p, ou "rien" (std::nullopt) si cette voisine n'existe pas.
+// Grille peut ainsi compter ses voisines sans savoir quelle est sa forme.
+// =============================================================================
 #pragma once
 #include <memory>
 #include <optional>
 #include "Position.h"
 
-// Choix de la topologie à la création de la grille.
+// Les deux formes de grille proposées.
 enum class TypeTopologie { Plane, Torique };
 
-// Topologie du plateau (Strategy) : donne la case voisine de p dans la direction (dx, dy).
 class Topologie {
 public:
-    Topologie(int largeur, int hauteur);
+    Topologie(int largeurGrille, int hauteurGrille);
     virtual ~Topologie() = default;
 
-    // Fabrique : construit la topologie demandée pour une grille largeur x hauteur.
-    static std::shared_ptr<const Topologie> creer(TypeTopologie type, int largeur, int hauteur);
+    // Méthode de classe (static) : crée la topologie qui correspond au type demandé.
+    static std::shared_ptr<Topologie> creer(TypeTopologie type, int largeurGrille, int hauteurGrille);
 
-    // Renvoie la case (p.x + dx, p.y + dy), ou rien si elle n'existe pas.
+    // std::optional<Position> contient soit une Position, soit rien.
     virtual std::optional<Position> resoudre(Position p, int dx, int dy) const = 0;
 
-    int largeur() const;
-    int hauteur() const;
-
 protected:
-    int largeur_;
-    int hauteur_;
+    int largeur;
+    int hauteur;
 };

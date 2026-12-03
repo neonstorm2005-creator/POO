@@ -1,11 +1,10 @@
 #include "TopologieTorique.h"
 
-namespace {
-int modulo(int valeur, int diviseur) {
-    return ((valeur % diviseur) + diviseur) % diviseur;
-}
-}
+TopologieTorique::TopologieTorique(int largeurGrille, int hauteurGrille) : Topologie(largeurGrille, hauteurGrille) {}
 
 std::optional<Position> TopologieTorique::resoudre(Position p, int dx, int dy) const {
-    return Position{modulo(p.x + dx, largeur_), modulo(p.y + dy, hauteur_)};
+    // dx et dy valent -1, 0 ou 1. On ajoute largeur (ou hauteur) avant le modulo
+    // pour ne jamais avoir de nombre négatif : par exemple (0 - 1 + 10) % 10 = 9.
+    Position voisine = {(p.x + dx + largeur) % largeur, (p.y + dy + hauteur) % hauteur};
+    return voisine;
 }
