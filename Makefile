@@ -2,8 +2,8 @@ all: main
 
 CXX = clang++
 # -std=c++20 : standard annoncé dans le README. -O2 : optimisé (main-debug repasse en -O0).
-# -Wmost -Werror : tout avertissement est une erreur.
-override CXXFLAGS += -std=c++20 -O2 -g -Wmost -Werror
+# -Wmost -Werror : tout avertissement est une erreur. -pthread : threads du bonus 4.
+override CXXFLAGS += -std=c++20 -O2 -g -Wmost -Werror -pthread
 # Les bibliothèques se placent APRÈS les sources : l'éditeur de liens Linux l'exige.
 LDLIBS = -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-network -lsfml-system
 

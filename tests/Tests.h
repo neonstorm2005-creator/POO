@@ -28,3 +28,5 @@ int testerBords();
 int testerObstacles();
 int testerStabilite();
 int testerFichiers();
+int testerPlacementMotifs();   // bonus 3
+int testerParallelisation();   // bonus 4

@@ -31,12 +31,16 @@ public:
 
     // Calcule la génération suivante et l'écrit dans destination (le tampon).
     // Cette grille n'est pas modifiée : on ne lit jamais une case déjà mise à jour.
+    // Bonus 4 : le calcul est réparti entre plusieurs threads (une bande de lignes chacun).
     void calculerSuivante(const RegleDeVie& regle, Grille& destination) const;
 
     // Vrai si les deux grilles ont la même taille et les mêmes cellules.
     bool sontIdentiques(const Grille& autre) const;
 
 private:
+    // Calcule les lignes de debut (incluse) à fin (exclue) : c'est le travail d'un thread.
+    void calculerLignes(const RegleDeVie& regle, Grille& destination, int debut, int fin) const;
+
     int largeur;
     int hauteur;
     std::vector<Cellule> cellules;

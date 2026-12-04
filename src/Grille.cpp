@@ -1,5 +1,7 @@
 #include "Grille.h"
+#include <algorithm>
 #include <stdexcept>
+#include <thread>
 #include "RegleDeVie.h"
 
 Grille::Grille(int largeurGrille, int hauteurGrille, std::shared_ptr<Topologie> topologieGrille)
@@ -42,7 +44,22 @@ int Grille::nombreVoisinesVivantes(Position p) const {
 }
 
 void Grille::calculerSuivante(const RegleDeVie& regle, Grille& destination) const {
-    for (int y = 0; y < hauteur; y++) {
+    // Bonus 4 : on découpe la grille en bandes de lignes, une par thread (un thread par cœur du processeur).
+    // Chaque thread écrit des cases différentes de destination : les threads ne se gênent pas.
+    int nombreThreads = std::max(1, std::min(hauteur, static_cast<int>(std::thread::hardware_concurrency())));
+    int lignesParBande = (hauteur + nombreThreads - 1) / nombreThreads;  // division arrondie au-dessus
+    std::vector<std::thread> threads;
+    for (int debut = 0; debut < hauteur; debut += lignesParBande) {
+        int fin = std::min(debut + lignesParBande, hauteur);
+        threads.emplace_back([this, &regle, &destination, debut, fin]() { calculerLignes(regle, destination, debut, fin); });
+    }
+    for (std::thread& thread : threads) {
+        thread.join();  // on attend que chaque thread ait fini sa bande
+    }
+}
+
+void Grille::calculerLignes(const RegleDeVie& regle, Grille& destination, int debut, int fin) const {
+    for (int y = debut; y < fin; y++) {
         for (int x = 0; x < largeur; x++) {
             Cellule cellule = getCellule({x, y});
             int voisines = 0;

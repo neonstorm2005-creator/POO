@@ -20,13 +20,15 @@ sequenceDiagram
             F->>F: basculerPause()
         else touche plus ou moins
             F->>F: modifierDelai()
+        else touche P, C, B ou V
+            F->>S: placerMotif(motif, case sous la souris)
         else fermeture de la fenêtre
             F->>F: fermer la fenêtre
         end
 
         alt non en pause et délai écoulé
             F->>S: iterer()
-            S->>S: calculerSuivante et echanger
+            S->>S: calculerSuivante (en parallèle) et echanger
             S->>F: surGeneration(grille, generation)
         end
 

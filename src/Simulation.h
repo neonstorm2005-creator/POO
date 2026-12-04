@@ -11,6 +11,8 @@
 #include <vector>
 #include "Grille.h"
 #include "IObservateur.h"
+#include "Motif.h"
+#include "Position.h"
 #include "RegleDeVie.h"
 
 class Simulation {
@@ -25,6 +27,10 @@ public:
 
     // L'observateur n'appartient pas à la simulation (agrégation) : il doit rester en vie pendant la simulation.
     void ajouterObservateur(IObservateur* observateur);
+
+    // Bonus 3 : rend vivantes les cases du motif, à partir de la case "origine" (coin en haut à gauche).
+    // Les cases qui sortent de la grille et les obstacles ne sont pas modifiés.
+    void placerMotif(const Motif& motif, Position origine);
 
     const Grille& getGrille() const;
     int getGeneration() const;

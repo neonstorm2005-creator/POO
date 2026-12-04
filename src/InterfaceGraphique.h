@@ -4,7 +4,8 @@
 // utilise SFML : la logique du jeu n'en dépend pas.
 //
 // lancer() ouvre la fenêtre et répète, tant qu'elle est ouverte :
-//   1. traiter les événements (Espace = pause, + / - = délai, fermeture) ;
+//   1. traiter les événements (Espace = pause, + / - = délai, fermeture,
+//      P / C / B / V = poser un motif sous la souris : bonus 3) ;
 //   2. appeler iterer() si on n'est pas en pause et que le délai est écoulé ;
 //   3. dessiner la grille.
 // Quand la grille n'évolue plus, la simulation se met en pause toute seule.
@@ -28,8 +29,10 @@ public:
 
 private:
     void ouvrirFenetre(const Grille& grille);
-    void traiterEvenements();
+    void traiterEvenements(Simulation& simulation);
     void traiterTouche(sf::Keyboard::Key touche);
+    void ajouterMotif(Simulation& simulation, char lettre);
+    Position caseSousLaSouris(const Grille& grille) const;
     void avancer(Simulation& simulation, sf::Clock& horloge);
     void dessiner(const Grille& grille);
     void dessinerCellule(Position p, const Cellule& cellule, float cote);
